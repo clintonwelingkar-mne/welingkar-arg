@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SYSTEM BREACH // Welingkar Network</title>
+<style>
+  :root{
+    --bg:#03070a; --panel:#0a1410; --line:#123a2c;
+    --green:#3cff8f; --green-dim:#1f8f57; --red:#ff4d5e; --amber:#ffd23c;
+    --text:#d6ffe9; --mono:'Courier New', ui-monospace, Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--text); font-family:var(--mono); min-height:100%;}
+  body{
+    background:radial-gradient(ellipse at top, rgba(60,255,143,0.06), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 3px), var(--bg);
+    min-height:100vh; display:flex; align-items:flex-start; justify-content:center; padding:24px 14px 60px;
+  }
+  .wrap{width:100%; max-width:640px;}
+  .topbar{display:flex; justify-content:space-between; align-items:center; font-size:11px; letter-spacing:2px; color:var(--green-dim); border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:22px;}
+  .blink{animation:blink 1.4s steps(2) infinite;}
+  @keyframes blink{50%{opacity:0.15;}}
+  .panel{background:linear-gradient(180deg, rgba(60,255,143,0.04), rgba(0,0,0,0)); border:1px solid var(--line); border-radius:4px; padding:22px 20px; margin-bottom:18px; position:relative;}
+  .panel::before{content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, transparent, var(--green), transparent); opacity:0.5;}
+  h1{font-size:22px; letter-spacing:1px; margin:0 0 4px; color:var(--green); text-shadow:0 0 12px rgba(60,255,143,0.5);}
+  h2{font-size:15px; color:var(--amber); margin:0 0 14px; letter-spacing:1px; font-weight:normal;}
+  .tag{display:inline-block; font-size:10px; letter-spacing:2px; color:var(--green-dim); border:1px solid var(--line); padding:3px 8px; border-radius:3px; margin-bottom:10px;}
+  p{line-height:1.7; font-size:14.5px; color:var(--text); margin:0 0 14px;}
+  .muted{color:#7fae95; font-size:13px;}
+  .options{display:flex; flex-direction:column; gap:10px; margin:18px 0 6px;}
+  .opt{text-align:left; background:rgba(255,255,255,0.02); border:1px solid var(--line); color:var(--text); padding:13px 14px; border-radius:4px; font-family:var(--mono); font-size:14px; cursor:pointer; transition:all .15s ease;}
+  .opt:hover{border-color:var(--green-dim); background:rgba(60,255,143,0.06);}
+  .opt.correct{border-color:var(--green); background:rgba(60,255,143,0.14); color:var(--green);}
+  .opt.wrong{border-color:var(--red); background:rgba(255,77,94,0.12); color:var(--red); animation:shake .3s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
+  .feedback{margin-top:14px; font-size:14px; min-height:20px;}
+  .feedback.ok{color:var(--green);} .feedback.bad{color:var(--red);}
+  .word-reveal{margin-top:18px; padding:18px; border:1px dashed var(--green); border-radius:4px; background:rgba(60,255,143,0.05); text-align:center;}
+  .word-reveal .word{font-size:32px; color:var(--green); text-shadow:0 0 18px rgba(60,255,143,0.7); letter-spacing:2px; font-weight:bold; text-transform:uppercase;}
+  .word-reveal .label{font-size:11px; letter-spacing:2px; color:var(--green-dim); margin-bottom:6px;}
+  select, input[type=text]{width:100%; background:rgba(255,255,255,0.03); border:1px solid var(--line); color:var(--green); padding:12px 14px; font-family:var(--mono); font-size:16px; border-radius:4px; margin-bottom:12px;}
+  select:focus, input[type=text]:focus{outline:none; border-color:var(--green);}
+  button.submit{width:100%; background:var(--green); color:#032015; border:none; padding:13px; font-family:var(--mono); font-weight:bold; letter-spacing:2px; border-radius:4px; font-size:14px; cursor:pointer;}
+  button.submit:disabled{opacity:0.4; cursor:not-allowed;}
+  button.submit:active{transform:scale(0.98);}
+  .cooldown{text-align:center; padding:26px 10px;}
+  .cooldown .cd-label{font-size:11px; letter-spacing:2px; color:var(--green-dim); margin-bottom:10px;}
+  .cooldown .cd-time{font-size:36px; color:var(--amber); letter-spacing:3px; text-shadow:0 0 14px rgba(255,210,60,0.5);}
+  .bar-track{height:6px; background:rgba(255,255,255,0.06); border-radius:3px; margin-top:16px; overflow:hidden;}
+  .bar-fill{height:100%; background:var(--amber); width:0%; transition:width 1s linear;}
+  .riddle-box{margin-top:16px; padding:16px; border:1px solid var(--line); border-radius:4px; background:rgba(255,255,255,0.02);}
+  .riddle-text{font-style:italic; color:var(--amber); font-size:15px; line-height:1.6;}
+  .reveal-box{margin-top:14px; padding:16px; border:1px solid var(--green); border-radius:4px; background:rgba(60,255,143,0.06);}
+  .finale{text-align:center; padding:30px 18px;}
+  .finale h1{font-size:26px;}
+  .glitch{animation:glitch 2.5s infinite;}
+  @keyframes glitch{0%,94%,100%{text-shadow:0 0 12px rgba(60,255,143,0.5);} 95%{text-shadow:2px 0 var(--red), -2px 0 var(--amber);} 96%{text-shadow:-2px 0 var(--red), 2px 0 var(--amber);}}
+  .nav-select{margin-top:10px; font-size:11px; color:#4a6a5a; text-align:center;}
+  .nav-select a{color:var(--green-dim); text-decoration:none; margin:0 4px;}
+  .badge-row{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .badge{font-size:10px; letter-spacing:1px; color:var(--green-dim); border:1px solid var(--line); padding:4px 8px; border-radius:3px;}
+  .img-grid{display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin:16px 0;}
+  .img-card{border:1px solid var(--line); border-radius:4px; overflow:hidden; background:rgba(255,255,255,0.02);}
+  .img-card img{width:100%; aspect-ratio:3/4; height:auto; object-fit:cover; object-position:top center; display:block; background:#061410;}
+  .img-placeholder{width:100%; aspect-ratio:3/4; display:flex; align-items:center; justify-content:center; color:var(--green-dim); font-size:11px; letter-spacing:1px; background:repeating-linear-gradient(45deg, #0a1a14, #0a1a14 8px, #0d1f18 8px, #0d1f18 16px);}
+  .img-toggle{display:flex;}
+  .img-toggle button{flex:1; background:rgba(255,255,255,0.02); border:none; border-top:1px solid var(--line); color:var(--text); font-family:var(--mono); font-size:11px; letter-spacing:1px; padding:9px 4px; cursor:pointer;}
+  .img-toggle button:first-child{border-right:1px solid var(--line);}
+  .img-toggle button.picked{background:rgba(60,255,143,0.18); color:var(--green); font-weight:bold;}
+  .submit-count{font-size:12px; color:var(--green-dim); text-align:center; margin:4px 0 12px;}
+  .profile-card{border:1px solid var(--line); border-radius:4px; padding:14px; margin-bottom:12px; background:rgba(255,255,255,0.02);}
+  .profile-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+  .platform-tag{font-size:10px; letter-spacing:1.5px; color:#032015; background:var(--green); padding:3px 8px; border-radius:3px; font-weight:bold;}
+  .watched-list{font-size:13px; color:#9fd; margin:0 0 10px; line-height:1.6;}
+  .profile-card select{margin-bottom:0;}
+  .prompt-block{border:1px solid var(--line); border-radius:4px; padding:14px; margin-bottom:16px; background:rgba(255,255,255,0.02);}
+  .prompt-block img{width:100%; aspect-ratio:3/4; object-fit:cover; object-position:top center; border-radius:3px; margin-bottom:12px; display:block; background:#061410;}
+  .prompt-block .opt{font-size:13px;}
+  .opt.picked{border-color:var(--green); background:rgba(60,255,143,0.14); color:var(--green); font-weight:bold;}
+  .toggle-card{border:1px solid var(--line); border-radius:4px; padding:14px; margin-bottom:12px; background:rgba(255,255,255,0.02);}
+  .toggle-card img{width:100%; aspect-ratio:3/4; object-fit:cover; object-position:top center; border-radius:3px; margin-bottom:10px; display:block; background:#061410;}
+  .toggle-text{font-size:13.5px; color:var(--text); line-height:1.6; margin-bottom:10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span>WELINGKAR // NETWORK RECOVERY</span>
+    <span class="blink" id="statusTag">● LIVE</span>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script>
+/* ================================================================
+   CONFIG — everything you are likely to want to edit lives here.
+   ================================================================ */
+
+// --- Pacing. Correct answers only get a brief "decrypting" flash for feel —
+//     no real wait. Wrong answers lock the input for WRONG_LOCKOUT seconds. ---
+const LOADING_FLASH_MS = 900;   // purely visual pause after a correct answer (milliseconds)
+const WRONG_LOCKOUT    = 5;     // seconds locked out after a wrong answer/guess
+
+// --- How many teams are playing ---
+const TEAMS_COUNT = 8;
+
+// --- The 10 physical stations. EDIT the `label` if you rename a spot. ---
+const LOCATIONS = {
+  classroom521:{ label: "Classroom 521" },
+  rooftop:     { label: "Rooftop" },
+  redx:        { label: "RedX / Incubation Lab" },
+  room619:     { label: "Faculty Room" },
+  boardroom:   { label: "Boardroom" },
+  nirvana:     { label: "Nirvana" },
+  itcenter:    { label: "IT Center" },
+  library:     { label: "Library" },
+  valet:       { label: "Valet" },
+  gym:         { label: "Gym" }
+};
+
+// --- Challenge shown at each location (same content for every team). ---
+const CHALLENGES = {
+  classroom521: {
+    type:"imagesort",
+    topic:"AI vs HUMAN",
+    mission:"SERVER — COGNITIVE CORE. Ten images are loading. Some are real. Some are AI-generated. The rogue AI wants to know if you can tell the difference. All 10 must be correctly labelled to proceed.",
+    instructions:"Tap each image to mark it HUMAN (real) or AI (generated). Submit only when all 10 are marked.",
+    // Each entry: src (path to the image file), alt (short label), isAI (true/false).
+    // Drop your image files into an "assets" folder next to this HTML file and
+    // point src at them, e.g. "assets/img1.jpg". isAI = correct answer for that image.
+    images:[
+      { id:1,  src:"assets/class_1.jpg",  alt:"Image 1",  isAI:true  },
+      { id:2,  src:"assets/class_2.jpg",  alt:"Image 2",  isAI:false },
+      { id:3,  src:"assets/class_3.jpg",  alt:"Image 3",  isAI:false },
+      { id:4,  src:"assets/class_4.jpg",  alt:"Image 4",  isAI:true  },
+      { id:5,  src:"assets/class_5.jpg",  alt:"Image 5",  isAI:true  },
+      { id:6,  src:"assets/class_6.jpg",  alt:"Image 6",  isAI:false },
+      { id:7,  src:"assets/class_7.jpg",  alt:"Image 7",  isAI:true  },
+      { id:8,  src:"assets/class_8.jpg",  alt:"Image 8",  isAI:false },
+      { id:9,  src:"assets/class_9.jpg",  alt:"Image 9",  isAI:true  },
+      { id:10, src:"assets/class_10.jpg", alt:"Image 10", isAI:false }
+    ]
+  },
+  library: {
+    type:"promptmatch",
+    topic:"GENERATIVE AI CORE",
+    mission:"SERVER — GENERATIVE AI CORE. The AI can still generate content, but it no longer understands instructions. Restore its Prompt Engine.",
+    instructions:"For each image, choose the ONE prompt that could realistically have generated it. Get at least 4 of 5 correct to restore the engine.",
+    passThreshold:4,
+    images:[
+      {
+        id:1, src:"assets/prompt_1.jpg",
+        prompts:[
+          "A close-up portrait of a man in an all-blue outfit, wearing a wide-brimmed hat and sunglasses, laughing in a park.",
+          "A close-up portrait of a man wearing an all-pink outfit — straw hat, round sunglasses, and patterned shirt — smiling on a city street.",
+          "A wide shot of a man in a pink suit dancing on a rooftop at sunset.",
+          "A close-up portrait of a woman wearing a pink headscarf and round earrings, standing indoors."
+        ],
+        correct:1
+      },
+      {
+        id:2, src:"assets/prompt_2.jpg",
+        prompts:[
+          "A sharp, still photo of two men in suits shaking hands outside an office building.",
+          "A motion-blurred shot of a single cyclist speeding through a forest trail at dusk.",
+          "A motion-blurred action shot of two male runners in athletic wear, one wearing yellow reflective sunglasses, mid-stride in a city.",
+          "A motion-blurred action shot of two female swimmers diving into a pool, water splashing."
+        ],
+        correct:2
+      },
+      {
+        id:3, src:"assets/prompt_3.jpg",
+        prompts:[
+          "A candid photo of a woman in a blue sundress riding a bicycle through a quiet European village street.",
+          "A stylized portrait of a man in a red polka-dot suit standing beside a red sports car near the Eiffel Tower.",
+          "A fashion photo of a woman in a black leather jacket leaning against a red vespa in Tokyo.",
+          "A stylized portrait of a woman with curly red hair in a red polka-dot dress, posing on a red vintage scooter in front of the Colosseum in Rome."
+        ],
+        correct:3
+      },
+      {
+        id:4, src:"assets/prompt_4.jpg",
+        prompts:[
+          "A photo of a modern metal bench in front of a brick wall covered in red ivy.",
+          "A sunlit photo of a weathered wooden bench against a white stucco wall, with pale yellow climbing roses cascading beside a small window.",
+          "A nighttime photo of an empty park bench under a streetlamp in the rain.",
+          "A photo of a wooden table covered in fallen autumn leaves beside a wooden fence."
+        ],
+        correct:1
+      },
+      {
+        id:5, src:"assets/prompt_5.jpg",
+        prompts:[
+          "A close-up daytime portrait of a young woman with short blonde hair laughing brightly in a sunny park.",
+          "A wide shot of a woman walking away from the camera down a foggy street at night.",
+          "A close-up nighttime portrait of a young woman with long dark hair and a neutral expression, softly lit with blurred car headlights in the background.",
+          "A close-up portrait of an older man with grey hair, softly lit indoors with a warm lamp."
+        ],
+        correct:2
+      }
+    ]
+  },
+  redx: {
+    type:"toggle",
+    topic:"AR vs VR",
+    mission:"SERVER — REALITY LAYER. The hacker has corrupted reality itself. Some of what's on this server overlays onto the real world. Some replaces it entirely.",
+    instructions:"Tap each item AR (overlays onto the real world) or VR (fully replaces it). All 8 must be correct to stabilize the feed.",
+    labelA:"AR", valueA:"ar", labelB:"VR", valueB:"vr",
+    passThreshold:8,
+    items:[
+      { id:1, text:"Pokémon GO — creatures appear overlaid on your phone camera's view of the real world.", correct:"ar" },
+      { id:2, text:"Meta Quest — a headset that fully replaces your surroundings with a virtual environment.", correct:"vr" },
+      { id:3, text:"IKEA Place — an app that lets you see virtual furniture placed inside your actual room.", correct:"ar" },
+      { id:4, text:"A flight simulator cockpit that completely immerses the trainee in a virtual sky, blocking out the real world.", correct:"vr" },
+      { id:5, text:"Snapchat lenses — filters overlaid live on your face through the phone camera.", correct:"ar" },
+      { id:6, text:"Smart glasses that project walking directions onto your real-world view as you walk.", correct:"ar" },
+      { id:7, text:"A VR fitness app where you box virtual opponents inside a fully simulated gym, headset covering your eyes.", correct:"vr" },
+      { id:8, text:"A car's heads-up display projecting speed and navigation arrows onto the actual windshield view of the road.", correct:"ar" }
+    ]
+  },
+  gym: {
+    type:"match",
+    topic:"RECOMMENDATION SYSTEMS",
+    mission:"SERVER — BEHAVIOUR ENGINE. The Recommendation Engine has been corrupted. The histories of 10 users survived, but their recommendations were scrambled. Restore the engine before millions get irrelevant content.",
+    instructions:"Match each profile to the ONE recommendation it's most likely to want next. Get at least 8 of 10 correct to restore the engine.",
+    passThreshold:8,
+    // recommendationPool = the shared dropdown list shown on every card, in this fixed shuffled order.
+    recommendationPool:["The Sandman","Running Shoes","Parks and Recreation","iJustine","3 Body Problem","Future","Life on Our Planet","Jubin Nautiyal","Peaky Blinders","Full Swing"],
+    profiles:[
+      { id:1,  platform:"NETFLIX", watched:["Money Heist","Squid Game","Alice in Borderland","Dark"], correct:"3 Body Problem" },
+      { id:2,  platform:"NETFLIX", watched:["Friends","Brooklyn Nine-Nine","The Office","Modern Family"], correct:"Parks and Recreation" },
+      { id:3,  platform:"NETFLIX", watched:["Planet Earth","Blue Planet","Our Planet","Night on Earth"], correct:"Life on Our Planet" },
+      { id:4,  platform:"NETFLIX", watched:["Drive to Survive","Formula 1: Drive to Survive S2","Senna","Schumacher"], correct:"Full Swing" },
+      { id:5,  platform:"NETFLIX", watched:["Stranger Things","Wednesday","Locke & Key","The Umbrella Academy"], correct:"The Sandman" },
+      { id:6,  platform:"NETFLIX", watched:["Breaking Bad","Better Call Saul","Ozark","Narcos"], correct:"Peaky Blinders" },
+      { id:7,  platform:"SPOTIFY", watched:["Arijit Singh","Shreya Ghoshal","Sonu Nigam","Kishore Kumar"], correct:"Jubin Nautiyal" },
+      { id:8,  platform:"SPOTIFY", watched:["Drake","Travis Scott","Kendrick Lamar","J. Cole"], correct:"Future" },
+      { id:9,  platform:"AMAZON",  watched:["Yoga Mat","Resistance Bands","Protein Powder","Foam Roller"], correct:"Running Shoes" },
+      { id:10, platform:"YOUTUBE", watched:["MKBHD","Linus Tech Tips","Unbox Therapy","Dave2D"], correct:"iJustine" }
+    ]
+  },
+  nirvana: {
+    type:"match",
+    topic:"GAMIFICATION",
+    mission:"SERVER — ENGAGEMENT LAYER. The AI has turned this whole recovery mission into game mechanics: points, streaks, urgency. That's the lesson. Now identify the techniques used elsewhere.",
+    instructions:"Match each app behaviour to the gamification technique it uses. Get at least 5 of 6 correct.",
+    passThreshold:5,
+    recommendationPool:["Streaks","Progress Bars","Points / Badges","Leaderboards","Variable Rewards","Levels / Tiers"],
+    profiles:[
+      { id:1, platform:"DUOLINGO",  watched:["Daily reminder to keep your streak alive","Flame icon counts consecutive days practiced"], correct:"Streaks" },
+      { id:2, platform:"LINKEDIN",  watched:["\"Your profile is 90% complete\" message","Visual bar fills up as you add more info"], correct:"Progress Bars" },
+      { id:3, platform:"STARBUCKS APP", watched:["Earn stars for every purchase","Redeem stars for free drinks at milestones"], correct:"Points / Badges" },
+      { id:4, platform:"PELOTON",   watched:["See your ranking against other riders live","Top 10 list displayed during class"], correct:"Leaderboards" },
+      { id:5, platform:"MOBILE GAME", watched:["Random chance to win a rare item each time you open a loot box","Uncertain reward keeps you opening more"], correct:"Variable Rewards" },
+      { id:6, platform:"RPG VIDEO GAME", watched:["Character gains XP and unlocks a new tier of abilities","Higher tiers unlock harder challenges"], correct:"Levels / Tiers" }
+    ]
+  },
+  rooftop: {
+    type:"toggle",
+    topic:"DEEPFAKE",
+    mission:"SERVER — SYNTHETIC MEDIA. Some of what survived on this server is genuine. Some is synthetic — generated to convincingly fake a real person.",
+    instructions:"Tap each clip description GENUINE or DEEPFAKE. All 6 must be correct to shut down the fake feed.",
+    labelA:"GENUINE", valueA:"real", labelB:"DEEPFAKE", valueB:"fake",
+    passThreshold:6,
+    items:[
+      { id:1, text:"A verified news broadcast interview where lip movements and voice naturally match, filmed in a studio with visible microphones and consistent lighting.", correct:"real" },
+      { id:2, text:"A viral clip of a well-known CEO 'announcing' a giveaway of company funds — mouth movements lag slightly behind the audio and blinking looks unnatural.", correct:"fake" },
+      { id:3, text:"A phone call where a 'company director's' voice authorizes an urgent wire transfer, sounding right but pressuring the employee to skip normal verification steps.", correct:"fake" },
+      { id:4, text:"An old home video recorded on a shaky handheld camera, with background noise, awkward pauses, and imperfect framing.", correct:"real" },
+      { id:5, text:"A celebrity 'endorsing' a cryptocurrency investment in a video with oddly smooth skin, inconsistent blinking, and a slightly robotic voice.", correct:"fake" },
+      { id:6, text:"A recorded university lecture with the professor visible at a podium, natural background sounds of students, and consistent shadows throughout.", correct:"real" }
+    ]
+  },
+  boardroom: {
+    type:"match",
+    topic:"ETHICS & BIAS",
+    mission:"SERVER — DECISION LAYER. Several flawed AI systems left case files behind. Diagnose what actually went wrong in each.",
+    instructions:"Match each case to the correct type of issue. Get at least 4 of 5 correct.",
+    passThreshold:4,
+    recommendationPool:["Algorithmic Bias","Feedback Loop","Lack of Transparency","Disparate Impact","Proxy Discrimination"],
+    profiles:[
+      { id:1, platform:"HIRING TOOL",        watched:["Trained on 10 years of past resumes, mostly from male hires","Now downranks resumes from women's colleges"], correct:"Algorithmic Bias" },
+      { id:2, platform:"PREDICTIVE POLICING", watched:["Sends more patrols to neighborhoods with past arrest data","More patrols record more arrests there, reinforcing the same pattern"], correct:"Feedback Loop" },
+      { id:3, platform:"CREDIT SCORING AI",   watched:["Denies a loan application","The company cannot explain which factors caused the rejection"], correct:"Lack of Transparency" },
+      { id:4, platform:"FACIAL RECOGNITION",  watched:["99% accurate overall","Error rate is far higher specifically for darker-skinned faces"], correct:"Disparate Impact" },
+      { id:5, platform:"INSURANCE PRICING AI", watched:["Doesn't use race directly","Uses zip code, which closely correlates with race, to set higher premiums"], correct:"Proxy Discrimination" }
+    ]
+  },
+  room619: {
+    type:"toggle",
+    topic:"FUTURE OF WORK",
+    mission:"SERVER — FINAL NODE. This server holds job-risk projections. Sort them by how exposed each role is to automation.",
+    instructions:"Tap each job HIGH RISK or LOW RISK of automation. All 8 must be correct.",
+    labelA:"HIGH RISK", valueA:"high", labelB:"LOW RISK", valueB:"low",
+    passThreshold:8,
+    items:[
+      { id:1, text:"Data entry clerk", correct:"high" },
+      { id:2, text:"Therapist / counsellor", correct:"low" },
+      { id:3, text:"Long-haul truck driver", correct:"high" },
+      { id:4, text:"Radiologist reading routine scans", correct:"high" },
+      { id:5, text:"Elementary school teacher", correct:"low" },
+      { id:6, text:"Telemarketer", correct:"high" },
+      { id:7, text:"Product designer (creative)", correct:"low" },
+      { id:8, text:"Assembly-line visual defect inspector", correct:"high" }
+    ]
+  },
+  itcenter: {
+    type:"toggle",
+    topic:"LARGE LANGUAGE MODELS",
+    mission:"SERVER — LANGUAGE CORE. This is the engine behind every chatbot on campus WiFi right now. Some of its past answers were correct. Some were confidently invented.",
+    instructions:"Tap each answer ACCURATE or HALLUCINATED. All 6 must be correct.",
+    labelA:"ACCURATE", valueA:"accurate", labelB:"HALLUCINATED", valueB:"hallucinated",
+    passThreshold:6,
+    items:[
+      { id:1, text:"Q: What is the capital of France? A: Paris.", correct:"accurate" },
+      { id:2, text:"Q: Who won the 2019 Cricket World Cup? A: India defeated Australia in a thrilling final by 20 runs.", correct:"hallucinated" },
+      { id:3, text:"Q: What does 'API' stand for? A: Application Programming Interface.", correct:"accurate" },
+      { id:4, text:"Q: Who is the current CEO of Tesla? A: Tesla's CEO is Sundar Pichai.", correct:"hallucinated" },
+      { id:5, text:"Q: What is the boiling point of water at sea level? A: 100°C (212°F).", correct:"accurate" },
+      { id:6, text:"Q: What is the largest planet in our solar system? A: Saturn is the largest planet in our solar system.", correct:"hallucinated" }
+    ]
+  },
+  valet: {
+    type:"toggle",
+    topic:"AI AGENTS & AUTOMATION",
+    mission:"SERVER — AUTONOMY LAYER. Some of what's connected to this server just follows fixed steps. Some decides and acts on its own.",
+    instructions:"Tap each item TRUE AGENT or SIMPLE TOOL. All 6 must be correct.",
+    labelA:"TRUE AGENT", valueA:"agent", labelB:"SIMPLE TOOL", valueB:"tool",
+    passThreshold:6,
+    items:[
+      { id:1, text:"A basic calculator app that adds numbers when you press buttons.", correct:"tool" },
+      { id:2, text:"An AI system that reads your email, decides you need to book a flight, searches options, purchases the ticket, and emails you the itinerary — without you doing each step.", correct:"agent" },
+      { id:3, text:"A spreadsheet macro that automatically colours a cell when a value exceeds a threshold.", correct:"tool" },
+      { id:4, text:"An AI customer service bot that independently investigates a billing complaint, issues a refund, and closes the ticket without human review.", correct:"agent" },
+      { id:5, text:"A photo filter app that applies a preset black-and-white effect when you tap a button.", correct:"tool" },
+      { id:6, text:"An AI research assistant that decides which sources to search, reads them, cross-checks facts, and compiles a report on its own initiative from a single one-line request.", correct:"agent" }
+    ]
+  }
+};
+
+
+// --- Riddles pointing to the NEXT location. accepted = lowercase guesses that count as correct.
+//     reveal = the exact real-world hiding spot. **EDIT reveal TEXT to match your actual campus.** ---
+const RIDDLES = {
+  classroom521:{ riddle:null, accepted:[], reveal:"Your first fragment is hidden somewhere in this room. Look carefully — it won't be in plain sight." },
+  rooftop:      { riddle:"Where Karvaan takes the stage under open sky, find the faces of those who once passed by.", accepted:["rooftop","roof","terrace"], reveal:"On the rooftop: find the M&E farewell poster showing the last batch's photos — the QR is on it." },
+  redx:         { riddle:"New worlds are born behind this door, 3D printers hum and ideas soar. (Please do not enter or make noise.)", accepted:["redx","incubation lab","incubation","redx lab"], reveal:"Notice board just outside the RedX / Incubation Lab door. Please do not enter or make noise — stay outside and scan." },
+  room619:      { riddle:"Behind this door your mentors reside, tread softly and don't step inside. (Please do not enter or make noise.)", accepted:["faculty room","faculty","mentors room"], reveal:"On the Faculty Room door. Please do not enter or make noise — scan from outside." },
+  boardroom:    { riddle:"Where suits and boards meet behind closed door, industry minds explore. (Please do not enter or make noise.)", accepted:["boardroom","board room","board"], reveal:"Notice board next to the Boardroom entrance. Please do not enter or make noise — scan from outside." },
+  nirvana:      { riddle:"Its name means peace, though Zumba's loud, here rhythm rules among a crowd. (Please do not enter or make noise.)", accepted:["nirvana"], reveal:"Notice board next to the Logica door, outside Nirvana. Please do not enter or make noise — scan from outside." },
+  itcenter:     { riddle:"When exams go online and screens must behave, this room keeps every test safe. (Please do not enter or make noise.)", accepted:["it center","it centre","itcenter"], reveal:"Notice board next to the IT Center. Please do not enter or make noise — scan from outside." },
+  library:      { riddle:"Ground floor keeper of silent pages, where knowledge outlives all the ages. (Please do not enter or make noise.)", accepted:["library"], reveal:"Ground floor Library notice board. Please do not enter or make noise — scan from outside." },
+  valet:        { riddle:"Keys are kept where engines rest, ask the one who parks the best.", accepted:["valet"], reveal:"At the valet stand — where the keys are kept." },
+  gym:          { riddle:"Where muscles burn and mirrors show your grind, strength gets built, but keep quiet in mind. (Please do not enter or make noise.)", accepted:["gym","gymnasium"], reveal:"Gym notice board. Please do not enter or make noise — scan from outside." }
+};
+
+// --- Per-team visiting order (permutation of all 10 location keys). Every team starts at classroom521. ---
+const TEAM_ROUTES = {
+  1: ['classroom521','boardroom','library','valet','nirvana','gym','room619','itcenter','rooftop','redx'],
+  2: ['classroom521','valet','room619','itcenter','library','rooftop','boardroom','nirvana','redx','gym'],
+  3: ['classroom521','room619','itcenter','valet','gym','library','redx','nirvana','rooftop','boardroom'],
+  4: ['classroom521','gym','valet','itcenter','room619','boardroom','redx','library','rooftop','nirvana'],
+  5: ['classroom521','nirvana','room619','redx','valet','gym','library','rooftop','itcenter','boardroom'],
+  6: ['classroom521','room619','library','redx','valet','gym','boardroom','itcenter','rooftop','nirvana'],
+  7: ['classroom521','redx','rooftop','boardroom','room619','valet','itcenter','library','nirvana','gym'],
+  8: ['classroom521','library','nirvana','boardroom','valet','room619','gym','itcenter','rooftop','redx']
+};
+
+// --- Per-team final sentence. Word[i] is revealed at route[i] (the i-th stop for that team). ---
+const TEAM_SENTENCES = {
+  1: ["Machines","process","data","but","only","humans","create","real","meaning","here"],
+  2: ["Technology","gives","answers","only","humans","know","which","questions","truly","matter"],
+  3: ["Every","algorithm","needs","a","human","who","decides","what","actually","counts"],
+  4: ["AI","predicts","patterns","but","humans","imagine","futures","worth","actually","building"],
+  5: ["Data","shows","the","past","only","humans","can","shape","the","future"],
+  6: ["No","machine","replaces","the","human","who","dares","to","ask","why"],
+  7: ["Artificial","intelligence","calculates","but","only","humans","genuinely","care","about","outcomes"],
+  8: ["Smart","tools","assist","us","but","wisdom","belongs","only","to","humans"]
+};
+
+/* ================================================================
+   ENGINE — you shouldn't need to touch anything below this line.
+   ================================================================ */
+
+const app = document.getElementById('app');
+const params = new URLSearchParams(window.location.search);
+const locParam = params.get('loc');
+const isDisplay = params.get('display') === '1';
+
+function wordFor(team, locId){
+  const idx = TEAM_ROUTES[team].indexOf(locId);
+  return TEAM_SENTENCES[team][idx];
+}
+function nextLocationFor(team, locId){
+  const idx = TEAM_ROUTES[team].indexOf(locId);
+  if(idx === -1 || idx === TEAM_ROUTES[team].length - 1) return null;
+  return TEAM_ROUTES[team][idx+1];
+}
+function fmtTime(s){
+  const m = Math.floor(s/60), sec = s%60;
+  return `${m}:${sec.toString().padStart(2,'0')}`;
+}
+function teamSelectHTML(id){
+  let opts = `<option value="">— select your team —</option>`;
+  for(let i=1;i<=TEAMS_COUNT;i++) opts += `<option value="${i}">Team ${i}</option>`;
+  return `<select id="${id}">${opts}</select>`;
+}
+
+function runLoadingFlash(containerEl, label, onDone){
+  containerEl.innerHTML = `
+    <div class="cooldown">
+      <div class="cd-label">${label}</div>
+      <div class="bar-track"><div class="bar-fill" id="cdBar" style="width:0%;"></div></div>
+    </div>`;
+  requestAnimationFrame(()=>{
+    const bar = document.getElementById('cdBar');
+    if(bar){ bar.style.transition = `width ${LOADING_FLASH_MS}ms linear`; bar.style.width = '100%'; }
+  });
+  setTimeout(onDone, LOADING_FLASH_MS);
+}
+
+/* Disables a button group for WRONG_LOCKOUT seconds after a wrong attempt, with a visible countdown. */
+function applyLockout(feedbackEl, buttons, baseMessage){
+  let remaining = WRONG_LOCKOUT;
+  buttons.forEach(b=> b.style.pointerEvents = 'none');
+  feedbackEl.textContent = `${baseMessage} Locked for ${remaining}s...`;
+  feedbackEl.className = 'feedback bad';
+  const iv = setInterval(()=>{
+    remaining--;
+    if(remaining > 0){
+      feedbackEl.textContent = `${baseMessage} Locked for ${remaining}s...`;
+    } else {
+      clearInterval(iv);
+      feedbackEl.textContent = `${baseMessage} Try again.`;
+      buttons.forEach(b=> b.style.pointerEvents = 'auto');
+    }
+  }, 1000);
+}
+
+/* Renders a riddle-solving box for `targetLoc`. Case-insensitive matching.
+   On success, a brief loading flash then reveals the hiding spot. Wrong guesses lock for WRONG_LOCKOUT seconds. */
+function renderRiddleGate(container, targetLoc, teamSelected){
+  const r = RIDDLES[targetLoc];
+  if(!r.riddle){
+    // No riddle for this location (e.g. the fixed starting room) — reveal immediately.
+    container.innerHTML = `<div class="reveal-box"><div class="tag">LOCATION CONFIRMED</div><p style="margin:0;">${r.reveal}</p></div>`;
+    return;
+  }
+  container.innerHTML = `
+    <div class="riddle-box">
+      <div class="tag">NEXT FRAGMENT LOCATION — ENCRYPTED</div>
+      <p class="riddle-text">"${r.riddle}"</p>
+      <input type="text" id="riddleInput" placeholder="Where is this?">
+      <button class="submit" id="riddleSubmit">SUBMIT LOCATION</button>
+      <div class="feedback" id="riddleFb"></div>
+    </div>`;
+  const submitBtn = document.getElementById('riddleSubmit');
+  submitBtn.onclick = ()=>{
+    const val = document.getElementById('riddleInput').value.trim().toLowerCase();
+    const fb = document.getElementById('riddleFb');
+    if(r.accepted.some(a => val.includes(a.toLowerCase()))){
+      const rbox = container.querySelector('.riddle-box');
+      runLoadingFlash(rbox, 'CONFIRMING COORDINATES...', ()=>{
+        rbox.outerHTML = `<div class="reveal-box"><div class="tag">LOCATION CONFIRMED</div><p style="margin:0;">${r.reveal}</p></div>`;
+      });
+    } else {
+      applyLockout(fb, [submitBtn], 'Coordinates rejected.');
+    }
+  };
+}
+
+/* Static, non-interactive briefing for the projector / PPT slide. No team selector,
+   no buttons — nothing clickable. Students don't use this page; it's for the room screen. */
+function renderDisplayBriefing(){
+  app.innerHTML = `
+    <div class="panel">
+      <div class="tag">INCIDENT REPORT // TODAY, 09:00</div>
+      <h1 class="glitch">SYSTEM BREACH DETECTED</h1>
+      <h2>Welingkar AI Network — Status: <span style="color:var(--red);">COMPROMISED</span></h2>
+      <p>A rogue AI infiltrated the institute's network and fractured the master server into <strong>10 encrypted fragments</strong>, hidden across campus.</p>
+      <p>Every fragment you recover also gives you <strong>one word</strong>. Collect all 10 words, in the order you visit stations, and they form a complete sentence — <strong>your team's sentence, and only your team's</strong>. No two teams get the same words in the same order.</p>
+      <p><strong>Rules:</strong> At every station, enter your team number before you can begin. Solve the challenge to earn your word. Solve the location riddle to find your next station. Your final station will tell you what to do next.</p>
+      <p class="muted">There are no hints. Wrong answers cost you a few seconds, so think before you tap.</p>
+      <div class="badge-row"><span class="badge">10 STATIONS</span><span class="badge">${TEAMS_COUNT} TEAMS</span><span class="badge">NO APP NEEDED</span></div>
+    </div>
+  `;
+}
+
+function renderLanding(){
+  app.innerHTML = `
+    <div class="panel">
+      <div class="tag">INCIDENT REPORT // TODAY, 09:00</div>
+      <h1 class="glitch">SYSTEM BREACH DETECTED</h1>
+      <h2>Welingkar AI Network — Status: <span style="color:var(--red);">COMPROMISED</span></h2>
+      <p>A rogue AI infiltrated the institute's network and fractured the master server into <strong>10 encrypted fragments</strong>, hidden across campus.</p>
+      <p>Every fragment you recover also gives you <strong>one word</strong>. Collect all 10 words, in the order you visit stations, and they form a complete sentence — <strong>your team's sentence, and only your team's</strong>. No two teams get the same words in the same order.</p>
+      <p><strong>Rules:</strong> At every station, enter your team number before you can begin. Solve the challenge to earn your word. Solve the location riddle to find your next station. Your final station will tell you what to do next.</p>
+      <p class="muted">There are no hints. Wrong answers cost you a few seconds, so think before you tap.</p>
+      <div class="badge-row"><span class="badge">10 STATIONS</span><span class="badge">${TEAMS_COUNT} TEAMS</span><span class="badge">NO APP NEEDED</span></div>
+      ${teamSelectHTML('landingTeam')}
+      <button class="submit" id="beginBtn">BEGIN MISSION</button>
+    </div>
+    <div id="landingResult"></div>
+  `;
+  document.getElementById('beginBtn').onclick = ()=>{
+    const team = document.getElementById('landingTeam').value;
+    const resultEl = document.getElementById('landingResult');
+    if(!team){ resultEl.innerHTML = `<div class="panel"><p style="color:var(--red)">Select your team first.</p></div>`; return; }
+    const firstLoc = TEAM_ROUTES[team][0];
+    resultEl.innerHTML = `<div class="panel"><div class="tag">TEAM ${team} — MISSION START</div><p>Your first fragment is right here in Room 521.</p></div>`;
+    renderRiddleGate(resultEl, firstLoc, team);
+  };
+}
+
+function renderStation(locId){
+  if(!LOCATIONS[locId]){ renderLanding(); return; }
+  const ch = CHALLENGES[locId];
+  app.innerHTML = `
+    <div class="panel">
+      <div class="tag">STATION — ${LOCATIONS[locId].label.toUpperCase()} · ${ch.topic}</div>
+      <h1>ACCESS TERMINAL</h1>
+      <p class="muted">Enter your team number to unlock this terminal.</p>
+      ${teamSelectHTML('stationTeam')}
+      <div id="stationBody"></div>
+    </div>
+    <div class="nav-select"><a href="?">back to briefing</a></div>
+  `;
+  const bodyEl = document.getElementById('stationBody');
+  document.getElementById('stationTeam').onchange = (e)=>{
+    const team = e.target.value;
+    if(!team){ bodyEl.innerHTML=''; return; }
+    renderChallenge(bodyEl, locId, team);
+  };
+}
+
+function renderChallenge(container, locId, team){
+  const ch = CHALLENGES[locId];
+  if(ch.type === 'imagesort'){ renderImageSortChallenge(container, locId, team); return; }
+  if(ch.type === 'match'){ renderMatchChallenge(container, locId, team); return; }
+  if(ch.type === 'promptmatch'){ renderPromptMatchChallenge(container, locId, team); return; }
+  if(ch.type === 'toggle'){ renderToggleChallenge(container, locId, team); return; }
+
+  container.innerHTML = `
+    <p>${ch.mission}</p>
+    <p style="color:var(--amber); font-weight:bold;">${ch.question}</p>
+    <div class="options" id="opts">
+      ${ch.options.map((o,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}.  ${o}</button>`).join('')}
+    </div>
+    <div class="feedback" id="fb"></div>
+  `;
+  let solved = false;
+  const allBtns = Array.from(document.querySelectorAll('#opts .opt'));
+  allBtns.forEach(btn=>{
+    btn.onclick = ()=>{
+      if(solved) return;
+      const i = parseInt(btn.dataset.i);
+      const fb = document.getElementById('fb');
+      if(i === ch.correct){
+        solved = true;
+        btn.classList.add('correct');
+        allBtns.forEach(b=>b.style.pointerEvents='none');
+        fb.textContent = 'ACCESS GRANTED.';
+        fb.className = 'feedback ok';
+        setTimeout(()=>{
+          runLoadingFlash(container, 'DECRYPTING FRAGMENT...', ()=>{
+            revealWordAndNext(container, locId, team);
+          });
+        }, 400);
+      } else {
+        btn.classList.add('wrong');
+        applyLockout(fb, allBtns, 'ACCESS DENIED.');
+        setTimeout(()=>btn.classList.remove('wrong'), 350);
+      }
+    };
+  });
+}
+
+/* AI Detective: tap-to-classify grid. All items must be correct in one submission. */
+function renderImageSortChallenge(container, locId, team){
+  const ch = CHALLENGES[locId];
+  const picks = {}; // id -> 'human' | 'ai'
+
+  container.innerHTML = `
+    <p>${ch.mission}</p>
+    <p class="muted">${ch.instructions}</p>
+    <div class="img-grid" id="imgGrid">
+      ${ch.images.map(img => `
+        <div class="img-card" data-id="${img.id}">
+          <img src="${img.src}" alt="${img.alt}" onerror="this.outerHTML='<div class=\\'img-placeholder\\'>${img.alt}<br>(missing file)</div>'">
+          <div class="img-toggle">
+            <button data-choice="human" data-id="${img.id}">HUMAN</button>
+            <button data-choice="ai" data-id="${img.id}">AI</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="submit-count" id="pickCount">0 / ${ch.images.length} marked</div>
+    <button class="submit" id="imgSubmit" disabled>SUBMIT ALL ${ch.images.length}</button>
+    <div class="feedback" id="fb"></div>
+  `;
+
+  const submitBtn = document.getElementById('imgSubmit');
+  const countEl = document.getElementById('pickCount');
+  const fb = document.getElementById('fb');
+
+  function updateCount(){
+    const n = Object.keys(picks).length;
+    countEl.textContent = `${n} / ${ch.images.length} marked`;
+    submitBtn.disabled = n < ch.images.length;
+  }
+
+  document.querySelectorAll('.img-toggle button').forEach(btn=>{
+    btn.onclick = ()=>{
+      const id = btn.dataset.id;
+      const choice = btn.dataset.choice;
+      picks[id] = choice;
+      const card = btn.closest('.img-card');
+      card.querySelectorAll('.img-toggle button').forEach(b=>b.classList.remove('picked'));
+      btn.classList.add('picked');
+      updateCount();
+    };
+  });
+
+  submitBtn.onclick = ()=>{
+    const total = ch.images.length;
+    let correct = 0;
+    ch.images.forEach(img=>{
+      const guess = picks[img.id];
+      const truth = img.isAI ? 'ai' : 'human';
+      if(guess === truth) correct++;
+    });
+    if(correct === total){
+      fb.textContent = 'ALL 10 CORRECTLY IDENTIFIED. ACCESS GRANTED.';
+      fb.className = 'feedback ok';
+      submitBtn.disabled = true;
+      setTimeout(()=>{
+        runLoadingFlash(container, 'DECRYPTING FRAGMENT...', ()=>{
+          revealWordAndNext(container, locId, team);
+        });
+      }, 400);
+    } else {
+      applyLockout(fb, [submitBtn], `${correct}/${total} correct.`);
+    }
+  };
+}
+
+/* Recommendation Engine: match each profile to one recommendation from a shared pool.
+   Passing requires ch.passThreshold correct (not all 10). */
+function renderMatchChallenge(container, locId, team){
+  const ch = CHALLENGES[locId];
+  const picks = {}; // profile id -> chosen recommendation string
+
+  const poolOptionsHTML = `<option value="">— choose —</option>` +
+    ch.recommendationPool.map(r => `<option value="${r}">${r}</option>`).join('');
+
+  container.innerHTML = `
+    <p>${ch.mission}</p>
+    <p class="muted">${ch.instructions}</p>
+    ${ch.profiles.map(p => `
+      <div class="profile-card" data-id="${p.id}">
+        <div class="profile-head">
+          <strong>USER ${p.id}</strong>
+          <span class="platform-tag">${p.platform}</span>
+        </div>
+        <div class="watched-list">Previously: ${p.watched.join(' · ')}</div>
+        <select class="matchSelect" data-id="${p.id}">${poolOptionsHTML}</select>
+      </div>
+    `).join('')}
+    <div class="submit-count" id="pickCount">0 / ${ch.profiles.length} matched</div>
+    <button class="submit" id="matchSubmit" disabled>RESTORE ENGINE</button>
+    <div class="feedback" id="fb"></div>
+  `;
+
+  const submitBtn = document.getElementById('matchSubmit');
+  const countEl = document.getElementById('pickCount');
+  const fb = document.getElementById('fb');
+
+  function updateCount(){
+    const n = Object.keys(picks).length;
+    countEl.textContent = `${n} / ${ch.profiles.length} matched`;
+    submitBtn.disabled = n < ch.profiles.length;
+  }
+
+  document.querySelectorAll('.matchSelect').forEach(sel=>{
+    sel.onchange = ()=>{
+      if(sel.value){ picks[sel.dataset.id] = sel.value; }
+      else { delete picks[sel.dataset.id]; }
+      updateCount();
+    };
+  });
+
+  submitBtn.onclick = ()=>{
+    const total = ch.profiles.length;
+    let correct = 0;
+    ch.profiles.forEach(p=>{
+      if(picks[p.id] === p.correct) correct++;
+    });
+    if(correct >= ch.passThreshold){
+      fb.textContent = `${correct}/${total} correct. ENGINE RESTORED.`;
+      fb.className = 'feedback ok';
+      submitBtn.disabled = true;
+      setTimeout(()=>{
+        runLoadingFlash(container, 'RESTORING ENGINE...', ()=>{
+          revealWordAndNext(container, locId, team);
+        });
+      }, 400);
+    } else {
+      applyLockout(fb, [submitBtn], `${correct}/${total} correct — need ${ch.passThreshold}.`);
+    }
+  };
+}
+
+/* Prompt Engineer: pick the one prompt that generated each image. passThreshold correct needed. */
+function renderPromptMatchChallenge(container, locId, team){
+  const ch = CHALLENGES[locId];
+  const picks = {}; // image id -> chosen prompt index
+
+  container.innerHTML = `
+    <p>${ch.mission}</p>
+    <p class="muted">${ch.instructions}</p>
+    ${ch.images.map(img => `
+      <div class="prompt-block" data-id="${img.id}">
+        <img src="${img.src}" alt="Image ${img.id}" onerror="this.outerHTML='<div class=\\'img-placeholder\\'>Image ${img.id}<br>(missing file)</div>'">
+        <div class="options" data-imgid="${img.id}">
+          ${img.prompts.map((p,i)=>`<button class="opt" data-imgid="${img.id}" data-idx="${i}">${String.fromCharCode(65+i)}.  ${p}</button>`).join('')}
+        </div>
+      </div>
+    `).join('')}
+    <div class="submit-count" id="pickCount">0 / ${ch.images.length} matched</div>
+    <button class="submit" id="promptSubmit" disabled>RESTORE ENGINE</button>
+    <div class="feedback" id="fb"></div>
+  `;
+
+  const submitBtn = document.getElementById('promptSubmit');
+  const countEl = document.getElementById('pickCount');
+  const fb = document.getElementById('fb');
+
+  function updateCount(){
+    const n = Object.keys(picks).length;
+    countEl.textContent = `${n} / ${ch.images.length} matched`;
+    submitBtn.disabled = n < ch.images.length;
+  }
+
+  document.querySelectorAll('.prompt-block .opt').forEach(btn=>{
+    btn.onclick = ()=>{
+      const imgId = btn.dataset.imgid;
+      const idx = parseInt(btn.dataset.idx);
+      picks[imgId] = idx;
+      const block = btn.closest('.prompt-block');
+      block.querySelectorAll('.opt').forEach(b=>b.classList.remove('picked'));
+      btn.classList.add('picked');
+      updateCount();
+    };
+  });
+
+  submitBtn.onclick = ()=>{
+    const total = ch.images.length;
+    let correct = 0;
+    ch.images.forEach(img=>{
+      if(picks[img.id] === img.correct) correct++;
+    });
+    if(correct >= ch.passThreshold){
+      fb.textContent = `${correct}/${total} correct. ENGINE RESTORED.`;
+      fb.className = 'feedback ok';
+      submitBtn.disabled = true;
+      setTimeout(()=>{
+        runLoadingFlash(container, 'RESTORING PROMPT ENGINE...', ()=>{
+          revealWordAndNext(container, locId, team);
+        });
+      }, 400);
+    } else {
+      applyLockout(fb, [submitBtn], `${correct}/${total} correct — need ${ch.passThreshold}.`);
+    }
+  };
+}
+
+/* Generic two-way toggle-sort. Works for AR/VR, Genuine/Deepfake, High/Low Risk,
+   Accurate/Hallucinated, Agent/Tool, etc. Uses ch.labelA/valueA, ch.labelB/valueB,
+   ch.items[] each with a correct value matching valueA or valueB, and ch.passThreshold. */
+function renderToggleChallenge(container, locId, team){
+  const ch = CHALLENGES[locId];
+  const picks = {}; // item id -> chosen value
+
+  container.innerHTML = `
+    <p>${ch.mission}</p>
+    <p class="muted">${ch.instructions}</p>
+    ${ch.items.map(item => `
+      <div class="toggle-card" data-id="${item.id}">
+        ${item.img ? `<img src="${item.img}" alt="Item ${item.id}" onerror="this.outerHTML='<div class=\\'img-placeholder\\'>Item ${item.id}<br>(missing file)</div>'">` : ''}
+        <div class="toggle-text">${item.text}</div>
+        <div class="img-toggle">
+          <button data-choice="${ch.valueA}" data-id="${item.id}">${ch.labelA}</button>
+          <button data-choice="${ch.valueB}" data-id="${item.id}">${ch.labelB}</button>
+        </div>
+      </div>
+    `).join('')}
+    <div class="submit-count" id="pickCount">0 / ${ch.items.length} marked</div>
+    <button class="submit" id="toggleSubmit" disabled>SUBMIT ALL ${ch.items.length}</button>
+    <div class="feedback" id="fb"></div>
+  `;
+
+  const submitBtn = document.getElementById('toggleSubmit');
+  const countEl = document.getElementById('pickCount');
+  const fb = document.getElementById('fb');
+
+  function updateCount(){
+    const n = Object.keys(picks).length;
+    countEl.textContent = `${n} / ${ch.items.length} marked`;
+    submitBtn.disabled = n < ch.items.length;
+  }
+
+  document.querySelectorAll('.toggle-card .img-toggle button').forEach(btn=>{
+    btn.onclick = ()=>{
+      const id = btn.dataset.id;
+      const choice = btn.dataset.choice;
+      picks[id] = choice;
+      const card = btn.closest('.toggle-card');
+      card.querySelectorAll('.img-toggle button').forEach(b=>b.classList.remove('picked'));
+      btn.classList.add('picked');
+      updateCount();
+    };
+  });
+
+  submitBtn.onclick = ()=>{
+    const total = ch.items.length;
+    let correct = 0;
+    ch.items.forEach(item=>{
+      if(picks[item.id] === item.correct) correct++;
+    });
+    const threshold = ch.passThreshold || total;
+    if(correct >= threshold){
+      fb.textContent = `${correct}/${total} correct. ACCESS GRANTED.`;
+      fb.className = 'feedback ok';
+      submitBtn.disabled = true;
+      setTimeout(()=>{
+        runLoadingFlash(container, 'DECRYPTING FRAGMENT...', ()=>{
+          revealWordAndNext(container, locId, team);
+        });
+      }, 400);
+    } else {
+      applyLockout(fb, [submitBtn], `${correct}/${total} correct — need ${threshold}.`);
+    }
+  };
+}
+
+function revealWordAndNext(container, locId, team){
+  const word = wordFor(team, locId);
+  const next = nextLocationFor(team, locId);
+  container.innerHTML = `
+    <div class="word-reveal">
+      <div class="label">FRAGMENT WORD RECOVERED — TEAM ${team}</div>
+      <div class="word">"${word}"</div>
+    </div>
+    <p class="muted" style="margin-top:12px;">Write this word down, in the order you received it. Do not share it with other teams.</p>
+    <div id="nextArea"></div>
+  `;
+  const nextArea = document.getElementById('nextArea');
+  if(next){
+    renderRiddleGate(nextArea, next, team);
+  } else {
+    nextArea.innerHTML = `
+      <div class="reveal-box" style="text-align:center;">
+        <div class="tag">ALL 10 FRAGMENTS RECOVERED</div>
+        <p style="margin:0;">Arrange your words in the order you collected them. Go find your professor now and recite the full sentence to win.</p>
+      </div>`;
+  }
+}
+
+if(isDisplay){ renderDisplayBriefing(); }
+else if(locParam){ renderStation(locParam); }
+else { renderLanding(); }
+</script>
+</body>
+</html>
